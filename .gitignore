@@ -1,0 +1,24 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Spark
+metastore_db/
+spark-warehouse/
+
+# macOS
+.DS_Store
+
+# DuckDB
+*.duckdb
+*.wal
+
+# VS Code
+.vscode/
+
+# Generated Data
+data/processed/
+
+# Raw IMDb Dataset (don't upload huge files)
+data/raw/
