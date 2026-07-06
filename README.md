@@ -1,40 +1,43 @@
-# IMDb Analytics Pipeline
+# IMDb Lakehouse Pipeline using PySpark & ClickHouse
 
-## Overview
+A modern Data Engineering project that builds an analytical pipeline using PySpark, Parquet, Docker, and ClickHouse.
 
-This project builds an end-to-end analytics pipeline using PySpark and DuckDB.
-
-The pipeline ingests raw IMDb TSV datasets, performs data cleaning and transformation, generates partitioned Parquet files, and enables analytical SQL queries through DuckDB.
+The project reads IMDb datasets, transforms them using PySpark, stores them as partitioned Parquet files, and loads them into ClickHouse for fast analytical queries.
 
 ---
 
-## Architecture
+# Architecture
 
 ```
 IMDb TSV Files
         │
         ▼
-PySpark ETL
-        │
-        ▼
-Data Cleaning
-        │
-        ▼
-Movie Analytics Dataset
+    PySpark ETL
         │
         ▼
 Partitioned Parquet (Snappy)
         │
         ▼
-DuckDB
+    ClickHouse
         │
         ▼
-SQL Analytics
+ SQL Analytics & Benchmarking
 ```
 
 ---
 
-## Project Structure
+# Tech Stack
+
+- Python 3.9
+- PySpark 4.0
+- ClickHouse 24.8
+- Docker & Docker Compose
+- Parquet
+- Pandas
+
+---
+
+# Project Structure
 
 ```
 imdb/
@@ -43,123 +46,192 @@ imdb/
 │   ├── raw/
 │   └── processed/
 │
+├── ddl/
+│   └── create_movies_table.sql
+│
 ├── scripts/
 │   ├── etl_job.py
-│   ├── load_to_duckdb.py
-│   └── query_duckdb.py
+│   ├── load_to_olap.py
+│   ├── query_olap.py
+│   └── benchmark.py
 │
 ├── sql/
 │   ├── 01_top_movies.sql
 │   ├── 02_movies_per_year.sql
-│   ├── 03_genre_analysis.sql
-│   ├── 04_runtime_analysis.sql
-│   └── 05_top_voted.sql
+│   └── 03_top_genres.sql
 │
-├── requirements.txt
 ├── docker-compose.yml
-└── README.md
+├── requirements.txt
+├── README.md
+└── PROMPTS.md
 ```
 
 ---
 
-## Technologies Used
+# Dataset
 
-- Python
-- PySpark
-- DuckDB
-- Parquet
-- SQL
+Download IMDb datasets from
 
----
+https://datasets.imdbws.com/
 
-## ETL Process
+Required files
 
-1. Read IMDb TSV datasets
-2. Filter movie records
-3. Join movie metadata with ratings
-4. Handle missing values (`\N`)
-5. Convert columns to appropriate data types
-6. Generate partitioned Snappy-compressed Parquet files
+```
+title.basics.tsv
+title.ratings.tsv
+```
 
----
+Place them inside
 
-## Design Decisions
-
-### Why PySpark?
-
-- Distributed processing
-- Scalable ETL
-- Handles large datasets efficiently
-
-### Why Parquet?
-
-- Columnar storage
-- Compression
-- Predicate pushdown
-- Faster analytical queries
-
-### Why partition by `startYear`?
-
-Many analytical queries filter by release year.
-
-Partitioning by `startYear` enables partition pruning and reduces the amount of data scanned.
-
-### Why DuckDB?
-
-DuckDB is a modern OLAP database capable of reading Parquet files directly.
-
-It provides excellent analytical query performance while requiring minimal setup.
+```
+data/raw/
+```
 
 ---
 
-## Data Quality
+# Setup
 
-IMDb datasets use `\N` to represent missing values.
+## Create Virtual Environment
 
-During ETL these values are converted to NULL before type casting.
+```bash
+python3 -m venv venv
+```
 
----
+Activate
 
-## Sample Analytical Queries
+macOS/Linux
 
-- Top Rated Movies
-- Movies Released Per Year
-- Genre Analysis
-- Runtime Statistics
-- Most Voted Movies
+```bash
+source venv/bin/activate
+```
 
----
-
-## Running the Project
-
-### Install dependencies
+Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### Generate Parquet
+---
+
+# Start ClickHouse
+
+```bash
+docker compose up -d
+```
+
+---
+
+# Run ETL
 
 ```bash
 python scripts/etl_job.py
 ```
 
-### Load into DuckDB
+This generates partitioned Parquet files under
 
-```bash
-python scripts/load_to_duckdb.py
 ```
-
-### Execute sample query
-
-```bash
-python scripts/query_duckdb.py
+data/processed/imdb_movies/
 ```
 
 ---
 
-## Output
+# Load into ClickHouse
 
-- Partitioned Snappy Parquet Dataset
-- DuckDB Analytical Database
-- SQL Query Collection
+```bash
+python scripts/load_to_olap.py
+```
+
+---
+
+# Run Analytical Queries
+
+```bash
+python scripts/query_olap.py
+```
+
+Example analyses
+
+- Top Rated Movies
+- Movies Released Per Year
+- Most Common Genres
+
+---
+
+# Benchmark
+
+```bash
+python scripts/benchmark.py
+```
+
+Measures query execution time on ClickHouse.
+
+---
+
+# Features
+
+- PySpark ETL Pipeline
+- Partitioned Parquet Dataset
+- Snappy Compression
+- ClickHouse MergeTree Storage
+- SQL Analytics
+- Dockerized Environment
+- Benchmarking
+
+---
+
+# Sample Queries
+
+Top Rated Movies
+
+```sql
+SELECT
+    primaryTitle,
+    movieYear,
+    averageRating,
+    numVotes
+FROM movies
+WHERE averageRating IS NOT NULL
+AND numVotes > 10000
+ORDER BY averageRating DESC
+LIMIT 10;
+```
+
+Movies Per Year
+
+```sql
+SELECT
+    movieYear,
+    COUNT(*)
+FROM movies
+GROUP BY movieYear
+ORDER BY movieYear;
+```
+
+Top Genres
+
+```sql
+SELECT
+    genres,
+    COUNT(*)
+FROM movies
+GROUP BY genres
+ORDER BY COUNT(*) DESC
+LIMIT 10;
+```
+
+---
+
+# Future Improvements
+
+- Incremental ETL
+- Airflow Orchestration
+- Data Quality Checks
+- CI/CD Pipeline
+- Kubernetes Deployment
+- Cloud Object Storage Integration
+
+---
+
+# Author
+
+Deepak Palanisamy

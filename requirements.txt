@@ -1,4 +1,5 @@
 pyspark==4.0.3
-duckdb
-pandas
-pyarrow
+duckdb==1.4.0
+clickhouse-connect==0.15.1
+pyarrow==21.0.0
+pandas==2.3.1

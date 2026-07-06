@@ -1,18 +1,79 @@
-# PROMPTS.md
+# AI Prompts Used During Development
 
-## LLMs Used
+This document contains selected AI prompts used while building the IMDb Lakehouse Pipeline.
 
-- ChatGPT (OpenAI GPT-5.5)
-- Claude (Anthropic)
+---
 
-## Prompts Used
+## Project Design
 
-1. Design an end-to-end IMDb analytics pipeline using PySpark and an OLAP database.
-2. Guide me step by step through the implementation and explain each component.
-3. Generate a PySpark ETL pipeline to clean, transform, join, and write partitioned Parquet files.
-4. Refactor the ETL code into a modular, production-style structure.
-5. Generate a script to load the Parquet data into DuckDB.
-6. Generate analytical SQL queries for the dataset.
-7. Create a professional README with architecture, setup instructions, and design decisions.
-8. Help debug environment setup, PySpark, Java, and DuckDB issues.
-9. Review the project and suggest improvements before submission.
+Design a PySpark-based ETL pipeline that reads IMDb TSV files, transforms movie data, and stores it as partitioned Parquet files for analytics.
+
+---
+
+## Data Cleaning
+
+Convert IMDb \N values to NULL and cast numeric columns to appropriate Spark data types.
+
+---
+
+## PySpark Transformations
+
+Write a clean, modular PySpark ETL pipeline using reusable functions for reading, transforming, and writing data.
+
+---
+
+## Partitioning Strategy
+
+Partition the output Parquet dataset by movie release year using Snappy compression.
+
+---
+
+## ClickHouse Integration
+
+Generate ClickHouse DDL for storing movie analytics using the MergeTree engine.
+
+---
+
+## Loading Data
+
+Create a Python script that loads partitioned Parquet files into ClickHouse.
+
+---
+
+## Analytics
+
+Generate SQL queries to answer:
+
+- Top Rated Movies
+- Movies Released Per Year
+- Most Common Genres
+
+---
+
+## Benchmarking
+
+Create a benchmark script to measure ClickHouse query execution time.
+
+---
+
+## Documentation
+
+Generate a professional README including architecture, setup instructions, execution steps, and project structure.
+
+---
+
+## Debugging
+
+Debug issues related to:
+
+- Spark partition columns
+- ClickHouse authentication
+- Docker configuration
+- Parquet schema
+- SQL query compatibility
+
+---
+
+## Final Refactoring
+
+Refactor the project into a modular structure suitable for a production-style data engineering portfolio project.
